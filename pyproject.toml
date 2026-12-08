@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "informes-excel"
+version = "0.1.0"
+description = "Genera informes Excel profesionales desde un CSV en un solo comando."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "aztraloth", email = "106548879+aztraloth@users.noreply.github.com" }]
+keywords = ["excel", "informes", "pandas", "openpyxl", "automatizacion", "pymes", "datos"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+dependencies = [
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+    "typer>=0.12",
+    "rich>=13",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+informes = "informes_excel.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/aztraloth/informes-excel"
+Issues = "https://github.com/aztraloth/informes-excel/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

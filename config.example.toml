@@ -1,0 +1,32 @@
+# Configuración de un informe.
+# Copia este fichero, ajústalo a tus datos y ejecuta:  informes generar mi_config.toml
+
+[informe]
+titulo = "Informe mensual de ventas"
+empresa = "Distribuciones Ejemplo S.L."
+autor = "Tu Nombre"
+moneda = "EUR"
+salida = "informe_ventas.xlsx"
+
+[datos]
+# Ruta al CSV o Excel. Puede ser absoluta o relativa a este fichero.
+fuente = "data/ventas.csv"
+encoding = "utf-8"
+# "auto" detecta , ; tabulador o |
+separador = "auto"
+
+# Mapea cada rol a la columna real de tu fichero.
+# Solo "importe" es obligatorio.
+[columnas]
+fecha = "fecha"
+importe = "importe"
+unidades = "unidades"
+cliente = "cliente"
+categoria = "categoria"
+provincia = "provincia"
+
+[limpieza]
+deduplicar = true
+
+[graficos]
+top_clientes = 10
