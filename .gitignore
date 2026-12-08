@@ -19,3 +19,6 @@ informe*.xlsx
 .env
 .DS_Store
 Thumbs.db
+
+# Borradores locales (no forman parte del proyecto)
+.local/
