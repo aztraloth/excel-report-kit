@@ -112,7 +112,7 @@ el informe.
 | `"  ACME  "` / `"ACME"` | mismo cliente |
 | Filas repetidas | eliminadas y contabilizadas |
 | Importes `N/A` o vacíos | descartados y contabilizados |
-| CSV con BOM, `;`, tabulador o `|` | detectado solo |
+| CSV con BOM, `;`, tabulador o barra vertical | detectado solo |
 
 Nada se descarta en silencio: todo lo que se tira aparece en la hoja
 **Calidad de datos**.
