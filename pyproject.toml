@@ -3,15 +3,15 @@ requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "informes-excel"
+name = "excel-report-kit"
 version = "0.1.0"
-description = "Genera informes Excel profesionales desde un CSV en un solo comando."
+description = "Turn a messy CSV into a professional Excel report with one command."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "aztraloth", email = "106548879+aztraloth@users.noreply.github.com" }]
-keywords = ["excel", "informes", "pandas", "openpyxl", "automatizacion", "pymes", "datos"]
+keywords = ["excel", "report", "pandas", "openpyxl", "automation", "data-cleaning", "csv"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: End Users/Desktop",
@@ -33,11 +33,11 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]
-informes = "informes_excel.cli:app"
+excel-report = "excel_report_kit.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/aztraloth/informes-excel"
-Issues = "https://github.com/aztraloth/informes-excel/issues"
+Homepage = "https://github.com/aztraloth/excel-report-kit"
+Issues = "https://github.com/aztraloth/excel-report-kit/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

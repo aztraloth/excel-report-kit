@@ -1,32 +1,32 @@
-# Configuración de un informe.
-# Copia este fichero, ajústalo a tus datos y ejecuta:  informes generar mi_config.toml
+# Report configuration.
+# Copy this file, adapt it to your data and run:  excel-report generate my_config.toml
 
-[informe]
-titulo = "Informe mensual de ventas"
-empresa = "Distribuciones Ejemplo S.L."
-autor = "Tu Nombre"
-moneda = "EUR"
-salida = "informe_ventas.xlsx"
+[report]
+title = "Monthly sales report"
+company = "Example Distribution Ltd."
+author = "Your Name"
+currency = "EUR"
+output = "sales_report.xlsx"
 
-[datos]
-# Ruta al CSV o Excel. Puede ser absoluta o relativa a este fichero.
-fuente = "data/ventas.csv"
+[data]
+# Path to the CSV or Excel file. Absolute, or relative to this file.
+source = "data/sales.csv"
 encoding = "utf-8"
-# "auto" detecta , ; tabulador o |
-separador = "auto"
+# "auto" detects comma, semicolon, tab or pipe
+separator = "auto"
 
-# Mapea cada rol a la columna real de tu fichero.
-# Solo "importe" es obligatorio.
-[columnas]
-fecha = "fecha"
-importe = "importe"
-unidades = "unidades"
-cliente = "cliente"
-categoria = "categoria"
-provincia = "provincia"
+# Map each role to the real column name in your file.
+# Only "amount" is required.
+[columns]
+date = "date"
+amount = "amount"
+units = "units"
+client = "client"
+category = "category"
+region = "region"
 
-[limpieza]
-deduplicar = true
+[cleaning]
+deduplicate = true
 
-[graficos]
-top_clientes = 10
+[charts]
+top_clients = 10

@@ -4,77 +4,76 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 
-from informes_excel.cleaner import limpiar
-from informes_excel.config import ReportConfig
-from informes_excel.loader import leer_tabla
-from informes_excel.report import construir_informe, guardar_informe
+from excel_report_kit.cleaner import clean
+from excel_report_kit.config import ReportConfig
+from excel_report_kit.loader import read_table
+from excel_report_kit.report import build_report, save_report
 
-HOJAS_ESPERADAS = {"Portada", "Resumen", "Detalle", "Calidad de datos", "Datos de gráficos"}
+EXPECTED_SHEETS = {"Cover", "Summary", "Detail", "Data quality", "Chart data"}
 
 
 @pytest.fixture()
-def resultado():
+def result():
     df = pd.DataFrame(
         {
-            "fecha": ["05/01/2025", "12/01/2025", "20/02/2025", "03/03/2025", "15/03/2025"],
-            "cliente": ["ACME", "ACME", "Beta", "Gamma", "Beta"],
-            "categoria": ["A", "B", "A", "B", "A"],
-            "provincia": ["Madrid", "Madrid", "Sevilla", "Madrid", "Sevilla"],
-            "unidades": ["2", "5", "1", "10", "3"],
-            "importe": ["100,50 €", "250", "80", "400", "120,25"],
+            "date": ["05/01/2025", "12/01/2025", "20/02/2025", "03/03/2025", "15/03/2025"],
+            "client": ["ACME", "ACME", "Beta", "Gamma", "Beta"],
+            "category": ["A", "B", "A", "B", "A"],
+            "region": ["Madrid", "Madrid", "Seville", "Madrid", "Seville"],
+            "units": ["2", "5", "1", "10", "3"],
+            "amount": ["100,50 €", "250", "80", "400", "120,25"],
         }
     )
-    return limpiar(
+    return clean(
         df,
         {
-            "fecha": "fecha",
-            "cliente": "cliente",
-            "categoria": "categoria",
-            "provincia": "provincia",
-            "unidades": "unidades",
-            "importe": "importe",
+            "date": "date",
+            "client": "client",
+            "category": "category",
+            "region": "region",
+            "units": "units",
+            "amount": "amount",
         },
     )
 
 
 def _config(tmp_path) -> ReportConfig:
     return ReportConfig(
-        titulo="Informe de prueba",
-        empresa="Empresa de prueba",
-        salida="informe.xlsx",
-        fuente="datos.csv",
-        columnas={"fecha": "fecha", "importe": "importe"},
+        title="Test report",
+        company="Test company",
+        output="report.xlsx",
+        source="data.csv",
+        columns={"date": "date", "amount": "amount"},
         base_dir=tmp_path,
     )
 
 
-def test_construir_informe_crea_todas_las_hojas(tmp_path, resultado):
-    wb = construir_informe(resultado, _config(tmp_path))
-    ruta = guardar_informe(wb, tmp_path / "informe.xlsx")
+def test_build_report_creates_all_sheets(tmp_path, result):
+    wb = build_report(result, _config(tmp_path))
+    path = save_report(wb, tmp_path / "report.xlsx")
 
-    assert ruta.exists()
-    libro = load_workbook(ruta)
-    assert HOJAS_ESPERADAS.issubset(set(libro.sheetnames))
-    assert libro["Resumen"]["A3"].value == "Importe total"
-    assert len(libro["Resumen"]._charts) >= 1
-
-
-def test_detalle_tiene_autofiltro(tmp_path, resultado):
-    wb = construir_informe(resultado, _config(tmp_path))
-    hoja = wb["Detalle"]
-    assert len(hoja.tables) == 1
+    assert path.exists()
+    book = load_workbook(path)
+    assert EXPECTED_SHEETS.issubset(set(book.sheetnames))
+    assert book["Summary"]["A3"].value == "Total amount"
+    assert len(book["Summary"]._charts) >= 1
 
 
-def test_informe_vacio_falla(tmp_path):
-    df = pd.DataFrame({"importe": ["N/A"], "fecha": [""]})
-    res = limpiar(df, {"importe": "importe", "fecha": "fecha"})
+def test_detail_has_autofilter(tmp_path, result):
+    wb = build_report(result, _config(tmp_path))
+    assert len(wb["Detail"].tables) == 1
+
+
+def test_empty_report_fails(tmp_path):
+    df = pd.DataFrame({"amount": ["N/A"], "date": [""]})
+    res = clean(df, {"amount": "amount", "date": "date"})
     with pytest.raises(ValueError):
-        construir_informe(res, _config(tmp_path))
+        build_report(res, _config(tmp_path))
 
 
-def test_leer_csv_con_bom_y_punto_y_coma(tmp_path):
-    ruta = tmp_path / "datos.csv"
-    ruta.write_text("\ufefffecha;importe\n01/02/2025;10,5\n", encoding="utf-8")
-    df = leer_tabla(ruta)
-    assert list(df.columns) == ["fecha", "importe"]
-    assert df.iloc[0]["importe"] == "10,5"
+def test_read_csv_with_bom_and_semicolon(tmp_path):
+    path = tmp_path / "data.csv"
+    path.write_text("\ufeffdate;amount\n01/02/2025;10,5\n", encoding="utf-8")
+    df = read_table(path)
+    assert list(df.columns) == ["date", "amount"]
+    assert df.iloc[0]["amount"] == "10,5"

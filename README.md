@@ -1,143 +1,143 @@
-# informes-excel
+# excel-report-kit
 
-**Convierte un CSV o Excel desordenado en un informe Excel profesional con un solo comando.**
+**Turn a messy CSV or Excel file into a professional Excel report with one command.**
 
-![CI](https://github.com/aztraloth/informes-excel/actions/workflows/ci.yml/badge.svg)
-![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)
+![CI](https://github.com/aztraloth/excel-report-kit/actions/workflows/ci.yml/badge.svg)
+![MIT license](https://img.shields.io/badge/license-MIT-blue)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 
 ```bash
-informes demo
+excel-report demo
 ```
 
-Eso genera datos de ejemplo (con el desorden típico de un export real) y un
-`informe_demo.xlsx` con portada, KPIs, gráficos, detalle filtrable y una hoja
-de calidad de datos.
+That generates sample data (with the usual mess of a real export) and a
+`report_demo.xlsx` with a cover page, KPIs, charts, a filterable detail sheet
+and a data quality sheet.
 
-![Resumen del informe](docs/resumen.png)
+![Summary sheet](docs/summary.png)
 
-_Así queda la hoja de resumen. Más capturas: [portada](docs/portada.png) · [detalle](docs/detalle.png)._
+_This is the summary sheet. More screenshots: [cover](docs/cover.png) · [detail](docs/detail.png)._
 
 ---
 
-## El problema
+## The problem
 
-Cada mes alguien en la empresa hace lo mismo:
+Every month someone in the company does the same thing:
 
-1. Exporta datos de tres sitios distintos.
-2. Los pega en Excel.
-3. Arregla fechas, importes con coma, espacios de más y duplicados.
-4. Monta tablas y gráficos a mano.
-5. Lo repite dentro de 30 días.
+1. Exports data from three different systems.
+2. Pastes it into Excel.
+3. Fixes dates, comma decimals, extra spaces and duplicates.
+4. Builds tables and charts by hand.
+5. Repeats it in 30 days.
 
-Esto automatiza los pasos 2 a 4. Tú solo ejecutas un comando.
+This automates steps 2 to 4. You run one command.
 
-## Instalación
+## Install
 
 ```bash
-pip install informes-excel
+pip install excel-report-kit
 ```
 
-O desde el repositorio:
+Or from the repository:
 
 ```bash
-git clone https://github.com/aztraloth/informes-excel.git
-cd informes-excel
+git clone https://github.com/aztraloth/excel-report-kit.git
+cd excel-report-kit
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 # source .venv/bin/activate   # Linux / macOS
 pip install -e ".[dev]"
 ```
 
-## Uso
+## Usage
 
-### Probar con datos de ejemplo
-
-```bash
-informes demo
-```
-
-### Con tus datos
+### Try it with sample data
 
 ```bash
-cp config.example.toml mi_informe.toml
-# edita mi_informe.toml
-informes generar mi_informe.toml
+excel-report demo
 ```
 
-### Solo comprobar la calidad de los datos, sin generar el Excel
+### With your own data
 
 ```bash
-informes validar mi_informe.toml
+cp config.example.toml my_report.toml
+# edit my_report.toml
+excel-report generate my_report.toml
 ```
 
-### Configuración mínima
+### Check data quality only, without building the Excel file
+
+```bash
+excel-report validate my_report.toml
+```
+
+### Minimal configuration
 
 ```toml
-[informe]
-titulo = "Informe mensual de ventas"
-empresa = "Mi Empresa S.L."
-salida = "informe.xlsx"
+[report]
+title = "Monthly sales report"
+company = "My Company Ltd."
+output = "report.xlsx"
 
-[datos]
-fuente = "data/ventas.csv"
-separador = "auto"          # detecta ; , tabulador o |
+[data]
+source = "data/sales.csv"
+separator = "auto"          # detects ; , tab or pipe
 
-[columnas]
-fecha = "Fecha"
-importe = "Total"           # obligatoria
-cliente = "Cliente"
-categoria = "Familia"
+[columns]
+date = "Date"
+amount = "Total"            # required
+client = "Client"
+category = "Family"
 ```
 
-Solo `importe` es obligatorio. Cuantas más columnas mapees, más completo sale
-el informe.
+Only `amount` is required. The more columns you map, the more complete the
+report.
 
-## Qué incluye el Excel
+## What's in the workbook
 
-| Hoja | Contenido |
+| Sheet | Contents |
 |---|---|
-| **Portada** | Título, empresa, periodo, total y fecha de generación |
-| **Resumen** | KPIs (total, líneas, ticket medio, clientes, unidades) y 4 gráficos |
-| **Detalle** | Datos limpios en tabla con autofiltro, panel congelado y barras de datos |
-| **Calidad de datos** | Filas descartadas, duplicados y valores que no se han podido interpretar |
-| **Datos de gráficos** | Los totales que alimentan los gráficos, por si quieres auditarlos |
+| **Cover** | Title, company, period, total and generation date |
+| **Summary** | KPIs (total, rows, average ticket, clients, units) and 4 charts |
+| **Detail** | Cleaned data in a table with filters, frozen header and data bars |
+| **Data quality** | Dropped rows, duplicates and values that could not be interpreted |
+| **Chart data** | The totals behind the charts, so you can audit them |
 
-## Qué limpia automáticamente
+## What it cleans automatically
 
-| Caso real | Resultado |
+| Real-world case | Result |
 |---|---|
-| `1.234,56 €` | `1234.56` |
-| `12/03/2025`, `2025-03-12`, `12-ene-2025` | fecha real de Excel |
-| `"  ACME  "` / `"ACME"` | mismo cliente |
-| Filas repetidas | eliminadas y contabilizadas |
-| Importes `N/A` o vacíos | descartados y contabilizados |
-| CSV con BOM, `;`, tabulador o barra vertical | detectado solo |
+| `1.234,56 €` or `1,234.56` | `1234.56` |
+| `12/03/2025`, `2025-03-12`, `12-Mar-2025` | a real Excel date |
+| `"  ACME  "` / `"ACME"` / `"acme"` | the same client |
+| Repeated rows | removed and counted |
+| `N/A` or empty amounts | dropped and counted |
+| CSV with BOM, `;`, tab or pipe | separator detected automatically |
 
-Nada se descarta en silencio: todo lo que se tira aparece en la hoja
-**Calidad de datos**.
+Nothing is dropped silently: everything that is removed shows up in the
+**Data quality** sheet.
 
-## Casos de uso
+## Use cases
 
-- Informe mensual de ventas o compras para dirección.
-- Cierre de mes de una gestoría a partir del export del programa de facturación.
-- Consolidar exportes de varias sedes o proveedores en un único Excel.
-- Entregable rápido en un proyecto de consultoría de datos.
+- Monthly sales or purchasing report for management.
+- Month-end close in an accounting firm, straight from the billing export.
+- Consolidating exports from several branches or suppliers into one workbook.
+- A quick deliverable in a data consulting project.
 
-## Hoja de ruta
+## Roadmap
 
-- [ ] Comparar dos periodos (mes actual vs. anterior) con variación %.
-- [ ] Plantilla de Excel personalizable (`plantilla.xlsx`).
-- [ ] Exportación a PDF.
-- [ ] Conector directo a PostgreSQL / MySQL.
-- [ ] Panel web opcional para equipos.
+- [ ] Compare two periods (current vs previous month) with % change.
+- [ ] Customisable Excel template (`template.xlsx`).
+- [ ] PDF export.
+- [ ] Direct PostgreSQL / MySQL connector.
+- [ ] Optional web panel for teams.
 
-## ¿Lo quieres con tus datos?
+## Want it with your data?
 
-Si prefieres que te lo deje funcionando con tus ficheros, tu formato y tus
-informes concretos, [abre un issue](https://github.com/aztraloth/informes-excel/issues/new)
-contando qué tienes y qué necesitas. Te respondo con una propuesta en 24 h.
+If you would rather have it working with your files, your format and your
+specific reports, [open an issue](https://github.com/aztraloth/excel-report-kit/issues/new)
+describing what you have and what you need. You get a proposal within 24 hours.
 
-## Licencia
+## License
 
-MIT. Úsalo, modifícalo y véndelo; solo pido que mantengas el aviso de copyright.
+MIT. Use it, change it and sell it; just keep the copyright notice.
