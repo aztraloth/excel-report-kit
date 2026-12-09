@@ -8,8 +8,11 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, PieChart, Reference
+from openpyxl.chart.axis import ChartLines
 from openpyxl.chart.data_source import AxDataSource, StrRef
 from openpyxl.chart.layout import Layout, ManualLayout
+from openpyxl.chart.shapes import GraphicalProperties
+from openpyxl.drawing.line import LineProperties
 from openpyxl.formatting.rule import DataBarRule
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -23,6 +26,7 @@ BLUE = "1F3864"
 BLUE_MID = "2F5597"
 BLUE_LIGHT = "D9E2F3"
 GREY_TEXT = "808080"
+GRID = "D9D9D9"
 WHITE = "FFFFFF"
 RED = "C00000"
 AMBER = "BF8F00"
@@ -201,8 +205,13 @@ def _aggregates(wb: Workbook, cfg: ReportConfig, res: CleanResult) -> dict[str, 
 
     if "date" in df.columns and not df.empty:
         monthly = df.copy()
-        monthly["month"] = monthly["date"].dt.strftime("%m/%Y")
-        series = monthly.groupby("month", as_index=False)["amount"].sum().sort_values("month")
+        # Group by a real month, not by the label: sorting "12/2024" and
+        # "01/2025" as text would put January before December.
+        monthly["month"] = monthly["date"].dt.to_period("M")
+        series = (
+            monthly.groupby("month", as_index=False)["amount"].sum().sort_values("month")
+        )
+        series["month"] = series["month"].dt.strftime("%m/%Y")
         output["monthly"] = (4, _block(ws, 4, "Monthly evolution", "Month", series, money))
 
     if "category" in df.columns and not df.empty:
@@ -240,6 +249,9 @@ def _chart(ws_data, kind: str, title: str, column: int, rows: int):
     chart.style = 10
     chart.width = 18
     chart.height = 9
+    # One series, one colour. Excel's default varies colours per point, which
+    # turns a bar chart into a rainbow and cuts the line into coloured pieces.
+    chart.varyColors = 1 if kind == "pie" else 0
     if kind == "pie":
         # Leave room for the title and the legend instead of letting the
         # plot area grow until it overlaps them.
@@ -251,6 +263,16 @@ def _chart(ws_data, kind: str, title: str, column: int, rows: int):
 
     data = Reference(ws_data, min_col=column + 1, min_row=2, max_row=2 + rows)
     chart.add_data(data, titles_from_data=True)
+
+    # Paint the single series in the report colour instead of Excel's default.
+    for series in chart.ser:
+        if kind == "bar":
+            series.graphicalProperties.solidFill = BLUE_MID
+        elif kind == "line":
+            series.graphicalProperties.line.solidFill = BLUE_MID
+            series.graphicalProperties.line.width = 25400  # 2 pt
+            # Straight segments: a smoothed curve invents values between months.
+            series.smooth = False
 
     # Categories are text: declare them as strRef or Excel will not draw
     # the axis labels at all.
@@ -265,6 +287,12 @@ def _chart(ws_data, kind: str, title: str, column: int, rows: int):
         chart.x_axis.majorTickMark = "out"
         chart.y_axis.majorTickMark = "out"
         chart.y_axis.numFmt = "#,##0"
+        # Excel's default gridlines read as black bars behind the data.
+        chart.y_axis.majorGridlines = ChartLines(
+            spPr=GraphicalProperties(
+                ln=LineProperties(solidFill=GRID, w=12700)
+            )
+        )
         if kind == "bar":
             chart.x_axis.axPos = "l"
             chart.y_axis.axPos = "b"

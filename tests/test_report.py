@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import zipfile
+
 import pandas as pd
 import pytest
 from openpyxl import load_workbook
@@ -62,6 +64,33 @@ def test_build_report_creates_all_sheets(tmp_path, result):
 def test_detail_has_autofilter(tmp_path, result):
     wb = build_report(result, _config(tmp_path))
     assert len(wb["Detail"].tables) == 1
+
+
+def test_charts_use_one_colour_for_one_series(tmp_path, result):
+    wb = build_report(result, _config(tmp_path))
+    path = save_report(wb, tmp_path / "report.xlsx")
+    with zipfile.ZipFile(path) as book:
+        charts = sorted(n for n in book.namelist() if n.startswith("xl/charts/chart"))
+        xml = [book.read(name).decode("utf-8") for name in charts]
+
+    assert len(xml) == 4
+    # Bars and line: one colour. Pie: colours per slice.
+    assert sum('varyColors val="0"' in chunk for chunk in xml) == 3
+    assert sum('varyColors val="1"' in chunk for chunk in xml) == 1
+
+
+def test_monthly_series_sorted_across_years(tmp_path):
+    df = pd.DataFrame(
+        {
+            "date": ["05/12/2024", "20/01/2025", "10/02/2025"],
+            "amount": ["10", "20", "30"],
+        }
+    )
+    res = clean(df, {"date": "date", "amount": "amount"})
+    wb = build_report(res, _config(tmp_path))
+
+    months = [wb["Chart data"].cell(row=row, column=4).value for row in (3, 4, 5)]
+    assert months == ["12/2024", "01/2025", "02/2025"]
 
 
 def test_empty_report_fails(tmp_path):
