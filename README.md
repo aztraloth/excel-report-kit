@@ -138,6 +138,18 @@ If you would rather have it working with your files, your format and your
 specific reports, [open an issue](https://github.com/aztraloth/excel-report-kit/issues/new)
 describing what you have and what you need. You get a proposal within 24 hours.
 
+## Tests
+
+```bash
+pip install -e ".[dev]"
+ruff check src tests
+pytest
+```
+
+There are 29 tests covering the cleaner (numbers, dates, deduplication) and the
+workbook builder (sheets, charts, filters). The full list, with what each test
+proves, is in [TESTS.md](TESTS.md).
+
 ## License
 
 MIT. Use it, change it and sell it; just keep the copyright notice.
